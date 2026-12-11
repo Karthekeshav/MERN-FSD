@@ -3,6 +3,8 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const connectDB = require("./config/db");
+const userRoutes = require("./routes/UserRoute");
+const errorMiddleware = require("./middleware/errorMiddleware");
 
 const app = express();
 
@@ -16,6 +18,10 @@ app.get("/health", (req, res) => {
         database: connected ? "Connected" : "Disconnected"
     });
 });
+
+app.use("/api/users", userRoutes);
+
+app.use(errorMiddleware);
 
 const PORT = process.env.PORT || 5000;
 
