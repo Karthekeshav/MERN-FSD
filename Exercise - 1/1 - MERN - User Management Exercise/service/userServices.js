@@ -1,83 +1,10 @@
-const User = require("../model/userSchema");
-
-const fields = ["name", "email", "password", "age"];
-
-const error = (message, statusCode) => {
-    const err = new Error(message);
-    err.statusCode = statusCode;
-    return err;
-};
-
-const validate = (data, full = false) => {
-    if (!data || typeof data !== "object" || Array.isArray(data)) {
-        throw error("Invalid request body", 400);
-    }
-
-    const keys = Object.keys(data);
-
-    if (!keys.length || keys.some(key => !fields.includes(key))) {
-        throw error("Invalid user fields", 400);
-    }
-
-    if (full && fields.some(key => data[key] === undefined)) {
-        throw error("All fields are required", 400);
-    }
-};
-
-const addUser = async (data) => {
-    validate(data, true);
-    return await User.create(data);
-};
-
-const getAllUsers = async () => {
-    return await User.find();
-};
-
-const getAUser = async (id) => {
-    const user = await User.findById(id);
-
-    if (!user) throw error("User not found", 404);
-
-    return user;
-};
-
-const updateUser = async (id, data) => {
-    validate(data, true);
-
-    const user = await User.findById(id).select("+password");
-
-    if (!user) throw error("User not found", 404);
-
-    Object.assign(user, data);
-
-    return await user.save();
-};
-
-const deleteUser = async (id) => {
-    const user = await User.findByIdAndDelete(id);
-
-    if (!user) throw error("User not found", 404);
-
-    return user;
-};
-
-const patchUser = async (id, data) => {
-    validate(data);
-
-    const user = await User.findById(id).select("+password");
-
-    if (!user) throw error("User not found", 404);
-
-    Object.assign(user, data);
-
-    return await user.save();
-};
-
-module.exports = {
-    addUser,
-    getAllUsers,
-    getAUser,
-    updateUser,
-    deleteUser,
-    patchUser
-};
+const User=require('../model/userSchema');
+const {fail,id,pick,body}=require('../utils/helpers');
+const fields=['name','email','password','age','role'];
+function validated(input,keys=fields){const v=pick(input,keys);for(const [k,x] of Object.entries(v)){if((k==='age' && (typeof x!=='number'||!Number.isFinite(x)))||(k!=='age'&&typeof x!=='string'))fail(400,'Validation failed',[`Invalid ${k}`]);}return v;}
+async function addUser(input,publicRegistration=false){const v=validated(input,publicRegistration?fields.filter(k=>k!=='role'):fields);if(publicRegistration)v.role='USER';return User.create(v);}
+async function getAllUsers(){return User.find();}
+async function getAUser(userId){id(userId);const user=await User.findById(userId);if(!user)fail(404,'User not found');return user;}
+async function updateUser(userId,input,actor){const user=await getAUser(userId);if(actor && actor.role!=='ADMIN' && Object.hasOwn(body(input),'role'))fail(403,'Only ADMIN can change a role');const v=validated(input);if(!Object.keys(v).length)fail(400,'No fields provided to update');Object.assign(user,v);return user.save();}
+async function deleteUser(userId){const user=await getAUser(userId);await user.deleteOne();}
+module.exports={addUser,getAllUsers,getAUser,updateUser,deleteUser};
