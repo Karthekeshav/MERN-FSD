@@ -1,9 +1,37 @@
-# Exercise 2
+# FSD-25 — Exercise 2: JWT authentication and RBAC
 
-Run inside this folder using Node.js 22.
+Assigned project: Data Access Control Management System. The original training folder name is retained; this implementation is adapted to FSD-25 rather than the sample bank-loan problem.
 
-1. `npm ci`
-2. `Copy-Item .env.example .env` (PowerShell; do not overwrite existing secrets). Set MONGO_URI to the intended exercise database `mern_fsd_jwt_auth`.
-3. Generate a distinct JWT secret: `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`. Set JWT_SECRET, ADMIN_PASSWORD and other admin variables. Run `node scripts/createAdmin.js`, then remove ADMIN_PASSWORD from .env.
+## Run locally
 
-Run `npm start`, open http://localhost:5000/health. `npm test` runs basic HTTP smoke checks without a database. Import Postman.collection.json and run requests against a fresh exercise database; set adminPassword locally if applicable. The collection is a starter workflow, not every PDF test. Follow the PDF for negative and edge cases. Run only one server at a time or change PORT and baseUrl. Never commit .env or node_modules. Exercise 1 intentionally has public CRUD; do not deploy publicly. Exercise 2 intentionally uses stateless cookie logout as required by the PDF. Exercise 3 uses nontransactional cascade deletion as in the teaching exercise; use transactions in production.
+Requires Node.js 22+ and a test-capable MongoDB Atlas account.
+
+1. `npm install` (generates `package-lock.json`; commit the lockfile).
+2. `cp .env.example .env` and set `MONGODB_URI` to a fresh database for this stage (e.g. `fsd25_stage_2`). Do not reuse the old exercise database because its password schema differs.
+3. Set `JWT_SECRET` to at least 32 random characters and `ADMIN_PASSWORD` to a unique strong password. Run `node scripts/createAdmin.js`, then remove the password from `.env`.
+4. `npm start`; test `http://localhost:5002/api/health`.
+5. In a second terminal, set `MONGODB_TEST_URI` in `.env` to a test-capable Atlas URI and run `npm test`. Tests use and remove a fresh randomly named database. Never use a production-only account. `npm run test:syntax` works without a database.
+6. Import `Postman.collection.json`, set the password variables locally and run requests in order against a disposable stage database. Do not export saved secrets or tokens. Use unique email values on repeated runs.
+
+## Endpoints
+
+| Method | Path | Access |
+|---|---|---|
+| GET | /api/health | Public health check |
+| POST | /api/auth/register | Public; USER only |
+| POST | /api/auth/login | Public; returns Bearer JWT |
+| GET | /api/auth/me | Authenticated |
+| POST | /api/users | ADMIN |
+| GET | /api/users | ADMIN |
+| GET | /api/users/:id | ADMIN |
+| PATCH | /api/users/:id | ADMIN |
+| PUT | /api/users/:id | ADMIN |
+| DELETE | /api/users/:id | ADMIN |
+
+## Collections
+
+- `users`: name, email (unique), passwordHash, age (optional), role, tokenVersion, timestamps.
+
+## Verification
+
+Syntax checks performed during packaging. Dependency installation, live database integration tests and deployment must be completed locally; no live URLs or credentials are included.
