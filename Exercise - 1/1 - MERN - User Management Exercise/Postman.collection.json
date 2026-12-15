@@ -1,20 +1,24 @@
 {
   "info": {
-    "name": "MERN-FSD Exercise 1",
+    "name": "FSD-25 \u2014 Exercise 1",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:5000"
+      "value": "http://localhost:5001"
     },
     {
-      "key": "userId",
+      "key": "userEmail",
+      "value": "student@example.test"
+    },
+    {
+      "key": "userPassword",
       "value": ""
     },
     {
-      "key": "requestId",
-      "value": ""
+      "key": "extraEmail",
+      "value": "temporary@example.test"
     },
     {
       "key": "adminEmail",
@@ -22,6 +26,26 @@
     },
     {
       "key": "adminPassword",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "extraId",
+      "value": ""
+    },
+    {
+      "key": "datasetId",
       "value": ""
     }
   ],
@@ -31,7 +55,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/health"
+        "url": "{{baseUrl}}/api/health"
       },
       "event": [
         {
@@ -39,14 +63,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Expected 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
             ]
           }
         }
       ]
     },
     {
-      "name": "Create user",
+      "name": "Create temporary user",
       "request": {
         "method": "POST",
         "header": [
@@ -58,7 +82,7 @@
         "url": "{{baseUrl}}/api/users",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Test Student\",\n  \"email\": \"student@example.com\",\n  \"password\": \"Secure@123\",\n  \"age\": 24\n}"
+          "raw": "{\n  \"name\": \"Dataset Student\",\n  \"email\": \"{{extraEmail}}\",\n  \"password\": \"{{userPassword}}\",\n  \"age\": 20,\n  \"role\": \"USER\"\n}"
         }
       },
       "event": [
@@ -67,15 +91,15 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Expected 201\", () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set(\"userId\", pm.response.json().data._id);"
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"extraId\", pm.response.json().user.id);"
             ]
           }
         }
       ]
     },
     {
-      "name": "All users",
+      "name": "List users",
       "request": {
         "method": "GET",
         "header": [],
@@ -87,18 +111,18 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Expected 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
             ]
           }
         }
       ]
     },
     {
-      "name": "Get user",
+      "name": "Get temporary user",
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{baseUrl}}/api/users/{{userId}}"
+        "url": "{{baseUrl}}/api/users/{{extraId}}"
       },
       "event": [
         {
@@ -106,14 +130,14 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Expected 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
             ]
           }
         }
       ]
     },
     {
-      "name": "Update user",
+      "name": "Patch temporary user",
       "request": {
         "method": "PATCH",
         "header": [
@@ -122,10 +146,10 @@
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/users/{{userId}}",
+        "url": "{{baseUrl}}/api/users/{{extraId}}",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"age\": 25\n}"
+          "raw": "{\n  \"age\": 21\n}"
         }
       },
       "event": [
@@ -134,18 +158,27 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Expected 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
             ]
           }
         }
       ]
     },
     {
-      "name": "Delete user",
+      "name": "Replace temporary profile",
       "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": "{{baseUrl}}/api/users/{{userId}}"
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/users/{{extraId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Updated Student\",\n  \"email\": \"{{extraEmail}}\",\n  \"age\": 22,\n  \"role\": \"USER\"\n}"
+        }
       },
       "event": [
         {
@@ -153,7 +186,45 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Expected 200\", () => pm.response.to.have.status(200));"
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Delete temporary user",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/api/users/{{extraId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Deleted user not found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/users/{{extraId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
             ]
           }
         }

@@ -1,2 +1,19 @@
-require('dotenv').config();const connect=require('./config/db');const User=require('./model/userSchema');const app=require('./app');
-(async()=>{try{await connect();await User.init();app.listen(process.env.PORT||5000,()=>console.log('Server is running'));}catch(e){console.error('Startup failed:',e.message);process.exit(1);}})();
+require('dotenv').config();
+const mongoose = require('mongoose');
+const app = require('./app');
+const User = require('./models/User');
+
+async function startServer() {
+    if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is missing');
+    await mongoose.connect(process.env.MONGODB_URI);
+    await User.init();
+    const port = process.env.PORT || 5001;
+    app.listen(port, '127.0.0.1', () => console.log(`API listening on port ${port}`));
+}
+if (require.main === module) {
+    startServer().catch(error => {
+        console.error('Startup failed:', error.name);
+        process.exit(1);
+    });
+}
+module.exports = { app, startServer };
