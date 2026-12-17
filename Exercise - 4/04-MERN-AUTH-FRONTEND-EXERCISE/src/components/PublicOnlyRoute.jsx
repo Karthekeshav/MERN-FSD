@@ -1,0 +1,1 @@
+import {Navigate,Outlet} from 'react-router';import {useAuth} from '../context/AuthContext';export default function PublicOnlyRoute(){const {status}=useAuth();return status==='loading'?<p>Loading…</p>:status==='authenticated'?<Navigate to="/dashboard" replace/>:<Outlet/>}
