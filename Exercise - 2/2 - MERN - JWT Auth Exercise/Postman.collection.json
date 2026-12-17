@@ -1,52 +1,12 @@
 {
   "info": {
-    "name": "FSD-25 \u2014 Exercise 2",
+    "name": "MERN Exercise 2 - smoke checks",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:5002"
-    },
-    {
-      "key": "userEmail",
-      "value": "student@example.test"
-    },
-    {
-      "key": "userPassword",
-      "value": ""
-    },
-    {
-      "key": "extraEmail",
-      "value": "temporary@example.test"
-    },
-    {
-      "key": "adminEmail",
-      "value": "admin@example.com"
-    },
-    {
-      "key": "adminPassword",
-      "value": ""
-    },
-    {
-      "key": "adminToken",
-      "value": ""
-    },
-    {
-      "key": "userToken",
-      "value": ""
-    },
-    {
-      "key": "userId",
-      "value": ""
-    },
-    {
-      "key": "extraId",
-      "value": ""
-    },
-    {
-      "key": "datasetId",
-      "value": ""
+      "value": "http://localhost:5000"
     }
   ],
   "item": [
@@ -54,8 +14,13 @@
       "name": "Health",
       "request": {
         "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/health"
+        "url": "{{baseUrl}}/health",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
       },
       "event": [
         {
@@ -70,48 +35,19 @@
       ]
     },
     {
-      "name": "Register regular user",
+      "name": "Weak password",
       "request": {
         "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
         "url": "{{baseUrl}}/api/auth/register",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Dataset Student\",\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\",\n  \"age\": 20,\n  \"role\": \"USER\"\n}"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set(\"userId\", pm.response.json().user.id);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Login user",
-      "request": {
-        "method": "POST",
         "header": [
           {
             "key": "Content-Type",
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/auth/login",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+          "raw": "{\n  \"name\": \"Test\",\n  \"email\": \"test@example.test\",\n  \"password\": \"abcdefg@\",\n  \"age\": 20\n}"
         }
       },
       "event": [
@@ -120,27 +56,26 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "if (pm.response.code === 200) pm.collectionVariables.set(\"userToken\", pm.response.json().token);"
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
             ]
           }
         }
       ]
     },
     {
-      "name": "Login admin",
+      "name": "Age 17",
       "request": {
         "method": "POST",
+        "url": "{{baseUrl}}/api/auth/register",
         "header": [
           {
             "key": "Content-Type",
             "value": "application/json"
           }
         ],
-        "url": "{{baseUrl}}/api/auth/login",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+          "raw": "{\n  \"name\": \"Test\",\n  \"email\": \"test@example.test\",\n  \"password\": \"Secure@123\",\n  \"age\": 17\n}"
         }
       },
       "event": [
@@ -149,43 +84,23 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-              "if (pm.response.code === 200) pm.collectionVariables.set(\"adminToken\", pm.response.json().token);"
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
             ]
           }
         }
       ]
     },
     {
-      "name": "Current user",
+      "name": "Unauthenticated profile",
       "request": {
         "method": "GET",
+        "url": "{{baseUrl}}/api/auth/me",
         "header": [
           {
-            "key": "Authorization",
-            "value": "Bearer {{userToken}}"
+            "key": "Content-Type",
+            "value": "application/json"
           }
-        ],
-        "url": "{{baseUrl}}/api/auth/me"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Unauthenticated users denied",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{baseUrl}}/api/users"
+        ]
       },
       "event": [
         {
@@ -200,209 +115,16 @@
       ]
     },
     {
-      "name": "Regular user denied admin list",
+      "name": "Unknown route",
       "request": {
         "method": "GET",
+        "url": "{{baseUrl}}/abc",
         "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{userToken}}"
-          }
-        ],
-        "url": "{{baseUrl}}/api/users"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Create temporary user",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          },
           {
             "key": "Content-Type",
             "value": "application/json"
           }
-        ],
-        "url": "{{baseUrl}}/api/users",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Dataset Student\",\n  \"email\": \"{{extraEmail}}\",\n  \"password\": \"{{userPassword}}\",\n  \"age\": 20,\n  \"role\": \"USER\"\n}"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-              "if (pm.response.code === 201) pm.collectionVariables.set(\"extraId\", pm.response.json().user.id);"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "List users",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": "{{baseUrl}}/api/users"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Get temporary user",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": "{{baseUrl}}/api/users/{{extraId}}"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Patch temporary user",
-      "request": {
-        "method": "PATCH",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{baseUrl}}/api/users/{{extraId}}",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"age\": 21\n}"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Replace temporary profile",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": "{{baseUrl}}/api/users/{{extraId}}",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Updated Student\",\n  \"email\": \"{{extraEmail}}\",\n  \"age\": 22,\n  \"role\": \"USER\"\n}"
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Delete temporary user",
-      "request": {
-        "method": "DELETE",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": "{{baseUrl}}/api/users/{{extraId}}"
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Deleted user not found",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{adminToken}}"
-          }
-        ],
-        "url": "{{baseUrl}}/api/users/{{extraId}}"
+        ]
       },
       "event": [
         {

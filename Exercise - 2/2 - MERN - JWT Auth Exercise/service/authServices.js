@@ -1,0 +1,3 @@
+const User=require('../model/userSchema');const bcrypt=require('bcryptjs');const {fail,safe}=require('../utils/http');const users=require('./userServices');
+exports.register=body=>{const {name,email,password,age}=body;return users.create({name,email,password,age,role:'USER'})};
+exports.login=async({email,password})=>{if(typeof email!=='string'||!email.trim()||typeof password!=='string'||!password)fail(400,'Email and password are required');const user=await User.findOne({email:email.trim().toLowerCase()}).select('+password');if(!user)fail(404,'User not found with this email');if(!await bcrypt.compare(password,user.password))fail(401,'Incorrect password');return safe(user)};
