@@ -1,0 +1,7 @@
+const {test,before,after}=require('node:test');const assert=require('node:assert/strict');process.env.JWT_SECRET='test-only-secret-never-deploy-0123456789';const app=require('../app');let server,base;
+before(async()=>{await new Promise(resolve=>{server=app.listen(0,'127.0.0.1',resolve)});base='http://127.0.0.1:'+server.address().port});
+after(()=>new Promise(resolve=>server.close(resolve)));
+async function req(method,path,b,headers={}){const r=await fetch(base+path,{method,headers:{'Content-Type':'application/json',...headers},...(b===undefined?{}:{body:JSON.stringify(b)})});return {status:r.status,body:await r.json(),headers:r.headers}}
+test('health contract and JSON 404',async()=>{const h=await req('GET','/health');assert.equal(h.status,200);assert.equal(h.body.status,'OK');const x=await req('GET','/abc');assert.equal(x.status,404);assert.equal(x.body.success,false)});
+test('weak passwords and underage rejected before DB',async()=>{for(const [password,age] of [['abcdefgh@',20],['ABCDEFGH@',20],['Abcdefgh',20],['Ab@',20],['Secure@123',17]]){const x=await req('POST','/api/users',{name:'Test',email:'test@example.test',password,age});assert.equal(x.status,400);assert.equal(x.body.message,'Validation failed')}});
+test('malformed id, empty PATCH and weak password PATCH rejected',async()=>{assert.equal((await req('GET','/api/users/123')).status,400);assert.equal((await req('PATCH','/api/users/123',{})).status,400);assert.equal((await req('PATCH','/api/users/123',{password:'abcdefg@'})).status,400)});
