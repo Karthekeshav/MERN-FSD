@@ -1,0 +1,1 @@
+import {Outlet,Link} from 'react-router';import {useAuth} from '../context/AuthContext';export default function RoleRoute({role}){return useAuth().user?.role===role?<Outlet/>:<section className="panel"><h1>Not allowed</h1><Link to="/requests">Return to requests</Link></section>}

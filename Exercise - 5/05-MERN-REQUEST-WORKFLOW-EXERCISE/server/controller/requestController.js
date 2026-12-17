@@ -1,0 +1,10 @@
+const s=require('../service/requestServices'),{ok}=require('../utils/http');const workflow=true;
+exports.create=async(req,res)=>ok(res,workflow?'Draft created successfully':'Request created successfully',await s.create(req.body||{},req.user),201);
+exports.my=async(req,res)=>{const data=await s.list({user:req.user._id});ok(res,'Requests fetched successfully',data,200,{count:data.length})};
+exports.all=async(req,res)=>{const data=await s.all();ok(res,'Requests fetched successfully',data,200,{count:data.length})};
+exports.one=async(req,res)=>ok(res,'Request fetched successfully',await s.read(req.params.id,req.user));
+exports.edit=async(req,res)=>ok(res,workflow?'Draft updated successfully':'Request updated successfully',await s.edit(req.params.id,req.user,req.body||{}));
+exports.cancel=async(req,res)=>ok(res,'Request cancelled successfully',await s.cancel(req.params.id,req.user));
+exports.submit=async(req,res)=>ok(res,'Request submitted successfully',await s.submit(req.params.id,req.user));
+exports.discard=async(req,res)=>{await s.discard(req.params.id,req.user);ok(res,'Draft discarded successfully')};
+exports.decide=async(req,res)=>{const data=await s.decide(req.params.id,req.user,req.body||{});ok(res,'Request '+data.status.toLowerCase()+' successfully',data)};

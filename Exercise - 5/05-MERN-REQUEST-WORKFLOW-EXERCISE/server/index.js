@@ -1,0 +1,1 @@
+require('dotenv').config();const app=require('./app');const connect=require('./config/db');(async()=>{try{if(!process.env.JWT_SECRET)throw Error('JWT_SECRET is required'); await connect();app.listen(process.env.PORT||5000,()=>console.log('Server running'));}catch(e){console.error(e.message);process.exitCode=1}})();

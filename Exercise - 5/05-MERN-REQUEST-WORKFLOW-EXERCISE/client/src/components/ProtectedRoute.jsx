@@ -1,0 +1,1 @@
+import {Navigate,Outlet} from 'react-router';import {useAuth} from '../context/AuthContext';export default function ProtectedRoute(){const {status}=useAuth();return status==='loading'?<p>Loading…</p>:status==='guest'?<Navigate to="/login" replace/>:<Outlet/>}
