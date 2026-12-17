@@ -1,0 +1,4 @@
+const jwt=require('jsonwebtoken'),User=require('../model/userSchema');const {fail,idOK}=require('../utils/http');
+exports.protect=async(req,res,next)=>{const token=req.cookies?.token;if(!token)fail(401,'Not authorized, please login');let decoded;try{decoded=jwt.verify(token,process.env.JWT_SECRET,{algorithms:['HS256']})}catch(e){fail(401,e.name==='TokenExpiredError'?'Token expired, please login again':'Invalid token')}if(!idOK(decoded.id))fail(401,'Invalid token');const user=await User.findById(decoded.id);if(!user)fail(401,'User no longer exists');req.user=user;next()};
+exports.authorizeRoles=(...roles)=>(req,res,next)=>{if(!roles.includes(req.user.role))fail(403,'Access denied: '+roles.join(' or ')+' role required');next()};
+exports.ownProfileOrAdmin=(req,res,next)=>{if(req.user.role!=='ADMIN'&&String(req.user._id)!==req.params.id)fail(403,'Access denied: you can only access your own profile');next()};
