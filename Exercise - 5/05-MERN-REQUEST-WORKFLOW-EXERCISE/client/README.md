@@ -1,2 +1,7 @@
 # Exercise 5 frontend
-Start Exercise 5 server on localhost:5000. Run npm install and npm run dev. Before deploying, replace the placeholder Render hostname in vercel.json with the actual backend URL, then run npm run build. No .env file is needed by this client. Test every browser case in the trainer PDF. Deployment is not preconfigured.
+
+- Live frontend: https://mern-fsd-exercise-5.vercel.app/
+- Backend: https://mern-fsd-5.onrender.com
+- Backend health: https://mern-fsd-5.onrender.com/health
+
+For local development, start the Exercise 5 server on localhost:5000, then run `npm ci` and `npm run dev` in this client folder. The local Vite proxy uses localhost and the production `vercel.json` already targets the Render service. Run `npm run build` to verify the production build. No frontend `.env` file is needed. Test the browser cases in the trainer PDF.
